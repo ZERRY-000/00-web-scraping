@@ -1,0 +1,828 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body, .root {
+    font-family: 'Sora', var(--font-sans), sans-serif;
+    color: var(--color-text-primary);
+    background: transparent;
+  }
+
+  .hero {
+    padding: 2.5rem 0 2rem;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    margin-bottom: 2rem;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--color-background-info);
+    color: var(--color-text-info);
+    padding: 3px 10px;
+    border-radius: var(--border-radius-md);
+    margin-bottom: 1rem;
+  }
+
+  h1 { font-size: 28px; font-weight: 600; line-height: 1.2; margin-bottom: 0.5rem; }
+  .subtitle { font-size: 15px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  .toc {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 6px 2rem;
+  }
+
+  .toc-item {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+  }
+
+  .toc-num {
+    font-family: 'IBM Plex Mono', var(--font-mono);
+    font-size: 11px;
+    color: var(--color-text-tertiary);
+    min-width: 20px;
+  }
+
+  .section { margin-bottom: 3rem; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+
+  .section-num {
+    font-family: 'IBM Plex Mono', var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--color-background-tertiary);
+    border: 0.5px solid var(--color-border-secondary);
+    color: var(--color-text-secondary);
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  h2 { font-size: 18px; font-weight: 500; }
+
+  p { font-size: 14px; line-height: 1.75; color: var(--color-text-secondary); margin-bottom: 1rem; }
+  p:last-child { margin-bottom: 0; }
+
+  .code-block {
+    background: var(--color-background-tertiary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+  }
+
+  .code-label {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-tertiary);
+    margin-bottom: 0.6rem;
+  }
+
+  pre {
+    font-family: 'IBM Plex Mono', var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--color-text-primary);
+    white-space: pre;
+  }
+
+  .kw { color: #7B5EA7; }
+  .fn { color: #1D6FA4; }
+  .str { color: #2E8B57; }
+  .cmt { color: var(--color-text-tertiary); font-style: italic; }
+  .num { color: #B07030; }
+
+  .info-box {
+    border-left: 2px solid var(--color-border-info);
+    background: var(--color-background-info);
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    margin: 1rem 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--color-text-info);
+  }
+
+  .warn-box {
+    border-left: 2px solid var(--color-border-warning);
+    background: var(--color-background-warning);
+    padding: 0.9rem 1.1rem;
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    margin: 1rem 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--color-text-warning);
+  }
+
+  .method-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 10px;
+    margin: 1rem 0;
+  }
+
+  .method-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 0.9rem 1rem;
+  }
+
+  .method-name {
+    font-family: 'IBM Plex Mono', var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-info);
+    margin-bottom: 4px;
+  }
+
+  .method-desc {
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    line-height: 1.55;
+  }
+
+  .attr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 1rem 0;
+  }
+
+  .attr-table th {
+    text-align: left;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-secondary);
+    border-bottom: 0.5px solid var(--color-border-secondary);
+    background: var(--color-background-secondary);
+  }
+
+  .attr-table td {
+    padding: 9px 12px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    color: var(--color-text-secondary);
+    vertical-align: top;
+  }
+
+  .attr-table td:first-child {
+    font-family: 'IBM Plex Mono', var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+
+  .attr-table tr:last-child td { border-bottom: none; }
+
+  .steps {
+    counter-reset: step;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 1rem 0;
+  }
+
+  .step {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .step-num {
+    counter-increment: step;
+    min-width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step-body { flex: 1; }
+  .step-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+  .step-desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+
+  code {
+    font-family: 'IBM Plex Mono', var(--font-mono);
+    font-size: 12px;
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--color-text-primary);
+  }
+
+  .divider {
+    border: none;
+    border-top: 0.5px solid var(--color-border-tertiary);
+    margin: 2rem 0;
+  }
+
+  .parser-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 1rem 0;
+  }
+
+  .parser-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 0.9rem 1rem;
+  }
+
+  .parser-card.recommended { border-color: var(--color-border-info); }
+
+  .parser-name {
+    font-family: 'IBM Plex Mono', var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .parser-badge {
+    font-size: 10px;
+    font-weight: 500;
+    background: var(--color-background-success);
+    color: var(--color-text-success);
+    padding: 1px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+
+  .parser-desc { font-size: 12px; color: var(--color-text-secondary); line-height: 1.55; }
+
+  .cheatsheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 1rem 0;
+  }
+
+  @media (max-width: 500px) {
+    .cheatsheet { grid-template-columns: 1fr; }
+    .method-grid { grid-template-columns: 1fr; }
+  }
+
+  .cs-card {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    padding: 0.9rem 1rem;
+  }
+
+  .cs-label { font-size: 11px; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; font-weight: 500; }
+  .cs-code { font-family: 'IBM Plex Mono', var(--font-mono); font-size: 12px; color: var(--color-text-primary); line-height: 1.6; }
+</style>
+
+<div class="root" style="padding: 0 0 3rem;">
+  <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">BeautifulSoup Web Scraping — a self-learning guide covering installation, parsing, navigation, searching, and best practices.</h2>
+
+  <div class="hero">
+    <div class="tag">Python · Web Scraping</div>
+    <h1>Web Scraping with BeautifulSoup</h1>
+    <p class="subtitle">A self-learning guide — from first install to real-world data extraction.</p>
+  </div>
+
+  <div class="toc">
+    <div class="toc-item"><span class="toc-num">01</span> What is BeautifulSoup?</div>
+    <div class="toc-item"><span class="toc-num">02</span> Setup & installation</div>
+    <div class="toc-item"><span class="toc-num">03</span> Parsers</div>
+    <div class="toc-item"><span class="toc-num">04</span> Navigating the tree</div>
+    <div class="toc-item"><span class="toc-num">05</span> Searching & filtering</div>
+    <div class="toc-item"><span class="toc-num">06</span> Attributes & text</div>
+    <div class="toc-item"><span class="toc-num">07</span> Modifying the tree</div>
+    <div class="toc-item"><span class="toc-num">08</span> Full project example</div>
+    <div class="toc-item"><span class="toc-num">09</span> Best practices</div>
+    <div class="toc-item"><span class="toc-num">10</span> Quick reference</div>
+  </div>
+
+
+  <!-- 01 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2>What is BeautifulSoup?</h2>
+    </div>
+    <p>BeautifulSoup is a Python library for pulling data out of HTML and XML files. It creates a parse tree from the page's source code that you can then navigate, search, and modify. It sits on top of an HTML/XML parser and provides Pythonic idioms for iterating, searching, and modifying the parse tree.</p>
+    <p>It does <em>not</em> download web pages — for that you use a separate HTTP library like <code>requests</code>. BeautifulSoup only handles the parsing once you have the HTML.</p>
+    <div class="info-box">
+      Web scraping is legal in many contexts but always check a site's <code>robots.txt</code> and Terms of Service before scraping. Prefer publicly available APIs when they exist.
+    </div>
+  </div>
+
+
+  <!-- 02 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2>Setup & installation</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Install libraries</div>
+          <div class="step-desc">You need both <code>beautifulsoup4</code> and an HTTP library.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">Terminal</div>
+      <pre>pip install beautifulsoup4 requests lxml</pre>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Your first parse</div>
+          <div class="step-desc">Fetch a page with <code>requests</code>, then hand the HTML to BeautifulSoup.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">Python</div>
+      <pre><span class="kw">import</span> requests
+<span class="kw">from</span> bs4 <span class="kw">import</span> BeautifulSoup
+
+url = <span class="str">"https://example.com"</span>
+response = requests.<span class="fn">get</span>(url)
+
+<span class="cmt"># Pass HTML + parser name</span>
+soup = <span class="fn">BeautifulSoup</span>(response.text, <span class="str">"lxml"</span>)
+
+<span class="fn">print</span>(soup.<span class="fn">prettify</span>())  <span class="cmt"># nicely formatted HTML</span></pre>
+    </div>
+  </div>
+
+
+  <!-- 03 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2>Parsers</h2>
+    </div>
+    <p>BeautifulSoup delegates actual HTML/XML parsing to a separate parser. Choose based on your needs:</p>
+
+    <div class="parser-grid">
+      <div class="parser-card recommended">
+        <div class="parser-name">lxml <span class="parser-badge">recommended</span></div>
+        <div class="parser-desc">Very fast, lenient with broken HTML. Requires <code>pip install lxml</code>.</div>
+      </div>
+      <div class="parser-card">
+        <div class="parser-name">html.parser</div>
+        <div class="parser-desc">Built into Python, no install needed. Slower but zero-dependency.</div>
+      </div>
+      <div class="parser-card">
+        <div class="parser-name">html5lib</div>
+        <div class="parser-desc">Parses exactly like a browser. Slowest but most lenient.</div>
+      </div>
+      <div class="parser-card">
+        <div class="parser-name">lxml-xml</div>
+        <div class="parser-desc">For XML documents. Use <code>"xml"</code> as the parser string.</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">Python — parser strings</div>
+      <pre>BeautifulSoup(html, <span class="str">"lxml"</span>)        <span class="cmt"># fastest HTML</span>
+BeautifulSoup(html, <span class="str">"html.parser"</span>)  <span class="cmt"># stdlib, no install</span>
+BeautifulSoup(html, <span class="str">"html5lib"</span>)    <span class="cmt"># browser-like</span>
+BeautifulSoup(xml,  <span class="str">"xml"</span>)          <span class="cmt"># XML documents</span></pre>
+    </div>
+  </div>
+
+
+  <!-- 04 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2>Navigating the tree</h2>
+    </div>
+    <p>BeautifulSoup represents the document as a tree of <em>Tag</em>, <em>NavigableString</em>, and <em>BeautifulSoup</em> objects. You can move through it using attribute access or dedicated properties.</p>
+
+    <div class="code-block">
+      <div class="code-label">Python — child navigation</div>
+      <pre>soup.head          <span class="cmt"># first &lt;head&gt; tag</span>
+soup.body.p        <span class="cmt"># first &lt;p&gt; inside &lt;body&gt;</span>
+soup.p.b           <span class="cmt"># first &lt;b&gt; inside first &lt;p&gt;</span>
+
+<span class="cmt"># .children → iterator of direct children</span>
+<span class="kw">for</span> child <span class="kw">in</span> soup.body.children:
+    <span class="fn">print</span>(child)
+
+<span class="cmt"># .descendants → all nested children recursively</span>
+<span class="kw">for</span> node <span class="kw">in</span> soup.body.descendants:
+    <span class="fn">print</span>(node)</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">Python — sibling & parent navigation</div>
+      <pre>tag.next_sibling        <span class="cmt"># next sibling node</span>
+tag.previous_sibling    <span class="cmt"># previous sibling node</span>
+
+tag.next_siblings       <span class="cmt"># iterator of all next siblings</span>
+tag.previous_siblings   <span class="cmt"># iterator of all previous siblings</span>
+
+tag.parent              <span class="cmt"># immediate parent</span>
+tag.parents             <span class="cmt"># iterator up the tree to root</span></pre>
+    </div>
+
+    <div class="warn-box">
+      Whitespace between HTML tags appears as NavigableString objects containing <code>'\n'</code>. This can surprise you when using <code>.next_sibling</code> — you may get a newline, not the tag you expected. Use <code>.find_next_sibling()</code> instead to skip strings.
+    </div>
+  </div>
+
+
+  <!-- 05 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2>Searching & filtering</h2>
+    </div>
+    <p>The two primary search methods are <code>find()</code> and <code>find_all()</code>. They accept a tag name, keyword arguments, CSS selectors, and more.</p>
+
+    <div class="method-grid">
+      <div class="method-card">
+        <div class="method-name">.find()</div>
+        <div class="method-desc">Returns the first matching tag or <code>None</code>.</div>
+      </div>
+      <div class="method-card">
+        <div class="method-name">.find_all()</div>
+        <div class="method-desc">Returns a list of all matching tags.</div>
+      </div>
+      <div class="method-card">
+        <div class="method-name">.select()</div>
+        <div class="method-desc">CSS selector syntax — returns a list.</div>
+      </div>
+      <div class="method-card">
+        <div class="method-name">.select_one()</div>
+        <div class="method-desc">CSS selector — returns first match or <code>None</code>.</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">Python — find & find_all</div>
+      <pre><span class="cmt"># By tag name</span>
+soup.<span class="fn">find</span>(<span class="str">"h1"</span>)
+soup.<span class="fn">find_all</span>(<span class="str">"a"</span>)           <span class="cmt"># all anchor tags</span>
+
+<span class="cmt"># By class</span>
+soup.<span class="fn">find</span>(<span class="str">"div"</span>, class_=<span class="str">"article"</span>)
+soup.<span class="fn">find_all</span>(<span class="str">"p"</span>, class_=<span class="str">"intro"</span>)
+
+<span class="cmt"># By id</span>
+soup.<span class="fn">find</span>(id=<span class="str">"main-content"</span>)
+
+<span class="cmt"># By attribute</span>
+soup.<span class="fn">find</span>(<span class="str">"input"</span>, attrs={<span class="str">"type"</span>: <span class="str">"text"</span>})
+
+<span class="cmt"># Multiple tags at once</span>
+soup.<span class="fn">find_all</span>([<span class="str">"h1"</span>, <span class="str">"h2"</span>, <span class="str">"h3"</span>])
+
+<span class="cmt"># Limit results</span>
+soup.<span class="fn">find_all</span>(<span class="str">"li"</span>, limit=<span class="num">5</span>)
+
+<span class="cmt"># With a regex</span>
+<span class="kw">import</span> re
+soup.<span class="fn">find_all</span>(<span class="str">"a"</span>, href=re.<span class="fn">compile</span>(<span class="str">r"^https"</span>))</pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">Python — CSS selectors</div>
+      <pre><span class="cmt"># Tag</span>
+soup.<span class="fn">select</span>(<span class="str">"p"</span>)
+
+<span class="cmt"># Class</span>
+soup.<span class="fn">select</span>(<span class="str">".article-body"</span>)
+
+<span class="cmt"># ID</span>
+soup.<span class="fn">select_one</span>(<span class="str">"#main-nav"</span>)
+
+<span class="cmt"># Descendant</span>
+soup.<span class="fn">select</span>(<span class="str">"div.content p"</span>)
+
+<span class="cmt"># Direct child</span>
+soup.<span class="fn">select</span>(<span class="str">"ul > li"</span>)
+
+<span class="cmt"># Attribute</span>
+soup.<span class="fn">select</span>(<span class="str">'a[href^="https"]'</span>)</pre>
+    </div>
+
+    <div class="info-box">
+      <strong>find vs select:</strong> Use <code>find</code>/<code>find_all</code> when filtering by Python logic (regex, functions). Use <code>select</code> when you already know the CSS selector from browser DevTools — it's often the quickest path.
+    </div>
+  </div>
+
+
+  <!-- 06 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2>Attributes & text</h2>
+    </div>
+    <p>Once you have a tag, you can read its attributes like a dictionary and its inner text with helper properties.</p>
+
+    <div class="code-block">
+      <div class="code-label">Python — reading attributes</div>
+      <pre>tag = soup.<span class="fn">find</span>(<span class="str">"a"</span>)
+
+tag[<span class="str">"href"</span>]              <span class="cmt"># raises KeyError if missing</span>
+tag.<span class="fn">get</span>(<span class="str">"href"</span>)          <span class="cmt"># returns None if missing (safer)</span>
+tag.<span class="fn">get</span>(<span class="str">"class"</span>)         <span class="cmt"># list: ['btn', 'btn-primary']</span>
+tag.attrs                  <span class="cmt"># dict of all attributes</span></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-label">Python — reading text</div>
+      <pre>tag.string      <span class="cmt"># exact text if tag has ONE string child</span>
+tag.get_text()  <span class="cmt"># all text concatenated (recursive)</span>
+tag.<span class="fn">get_text</span>(separator=<span class="str">" "</span>, strip=<span class="num">True</span>)  <span class="cmt"># clean output</span>
+tag.strings     <span class="cmt"># generator of all string descendants</span>
+tag.stripped_strings  <span class="cmt"># same, with whitespace stripped</span></pre>
+    </div>
+
+    <table class="attr-table">
+      <thead>
+        <tr>
+          <th>Property</th>
+          <th>Returns</th>
+          <th>When to use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>.string</td>
+          <td>NavigableString or None</td>
+          <td>Tag has exactly one text node</td>
+        </tr>
+        <tr>
+          <td>.get_text()</td>
+          <td>str</td>
+          <td>Any tag — concatenates all inner text</td>
+        </tr>
+        <tr>
+          <td>.strings</td>
+          <td>generator</td>
+          <td>Need each text piece separately</td>
+        </tr>
+        <tr>
+          <td>.stripped_strings</td>
+          <td>generator</td>
+          <td>Same, but strips extra whitespace</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+
+  <!-- 07 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2>Modifying the tree</h2>
+    </div>
+    <p>BeautifulSoup also lets you modify the parse tree — useful when you want to clean up HTML before outputting it.</p>
+
+    <div class="code-block">
+      <div class="code-label">Python — modify, add & remove</div>
+      <pre><span class="cmt"># Change an attribute</span>
+tag[<span class="str">"href"</span>] = <span class="str">"https://new-url.com"</span>
+
+<span class="cmt"># Change inner text</span>
+tag.string = <span class="str">"New link text"</span>
+
+<span class="cmt"># Append a new tag</span>
+<span class="kw">from</span> bs4 <span class="kw">import</span> Tag
+new_tag = soup.<span class="fn">new_tag</span>(<span class="str">"a"</span>, href=<span class="str">"https://example.com"</span>)
+new_tag.string = <span class="str">"click here"</span>
+soup.body.<span class="fn">append</span>(new_tag)
+
+<span class="cmt"># Remove a tag</span>
+tag.<span class="fn">decompose</span>()   <span class="cmt"># removes from tree and destroys</span>
+tag.<span class="fn">extract</span>()     <span class="cmt"># removes and returns the tag</span>
+
+<span class="cmt"># Replace with something else</span>
+tag.<span class="fn">replace_with</span>(new_tag)</pre>
+    </div>
+  </div>
+
+
+  <!-- 08 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">08</span>
+      <h2>Full project example</h2>
+    </div>
+    <p>Here's a complete, runnable script that scrapes article headlines from a blog-style page and saves them to a CSV file:</p>
+
+    <div class="code-block">
+      <div class="code-label">scrape_headlines.py</div>
+      <pre><span class="kw">import</span> requests
+<span class="kw">import</span> csv
+<span class="kw">from</span> bs4 <span class="kw">import</span> BeautifulSoup
+<span class="kw">from</span> time <span class="kw">import</span> sleep
+
+BASE_URL = <span class="str">"https://news.ycombinator.com"</span>
+
+<span class="kw">def</span> <span class="fn">fetch_page</span>(url):
+    headers = {<span class="str">"User-Agent"</span>: <span class="str">"Mozilla/5.0 (learning project)"</span>}
+    response = requests.<span class="fn">get</span>(url, headers=headers, timeout=<span class="num">10</span>)
+    response.<span class="fn">raise_for_status</span>()  <span class="cmt"># raise on 4xx/5xx</span>
+    <span class="kw">return</span> response.text
+
+<span class="kw">def</span> <span class="fn">parse_stories</span>(html):
+    soup = <span class="fn">BeautifulSoup</span>(html, <span class="str">"lxml"</span>)
+    stories = []
+
+    <span class="kw">for</span> row <span class="kw">in</span> soup.<span class="fn">select</span>(<span class="str">".athing"</span>):
+        title_tag = row.<span class="fn">select_one</span>(<span class="str">".titleline > a"</span>)
+        <span class="kw">if not</span> title_tag:
+            <span class="kw">continue</span>
+
+        title = title_tag.<span class="fn">get_text</span>(strip=<span class="num">True</span>)
+        link  = title_tag.<span class="fn">get</span>(<span class="str">"href"</span>, <span class="str">""</span>)
+
+        <span class="cmt"># Some links are relative — make them absolute</span>
+        <span class="kw">if</span> link.<span class="fn">startswith</span>(<span class="str">"item"</span>):
+            link = BASE_URL + <span class="str">"/"</span> + link
+
+        stories.<span class="fn">append</span>({<span class="str">"title"</span>: title, <span class="str">"url"</span>: link})
+
+    <span class="kw">return</span> stories
+
+<span class="kw">def</span> <span class="fn">save_csv</span>(stories, filename=<span class="str">"stories.csv"</span>):
+    <span class="kw">with</span> <span class="fn">open</span>(filename, <span class="str">"w"</span>, newline=<span class="str">""</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        writer = csv.<span class="fn">DictWriter</span>(f, fieldnames=[<span class="str">"title"</span>, <span class="str">"url"</span>])
+        writer.<span class="fn">writeheader</span>()
+        writer.<span class="fn">writerows</span>(stories)
+    <span class="fn">print</span>(<span class="fn">f</span><span class="str">f"Saved {<span class="fn">len</span>(stories)} stories to {filename}"</span>)
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    html = <span class="fn">fetch_page</span>(BASE_URL)
+    <span class="fn">sleep</span>(<span class="num">1</span>)                        <span class="cmt"># be polite</span>
+    stories = <span class="fn">parse_stories</span>(html)
+    <span class="fn">save_csv</span>(stories)</pre>
+    </div>
+  </div>
+
+
+  <!-- 09 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">09</span>
+      <h2>Best practices</h2>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Set a User-Agent header</div>
+          <div class="step-desc">Identify your scraper with a User-Agent string. Many sites block requests that look like bots or have no agent set.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Add delays between requests</div>
+          <div class="step-desc">Use <code>time.sleep(1)</code> or more between requests. Rapid requests can overload servers and get your IP blocked.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Handle errors gracefully</div>
+          <div class="step-desc">Always call <code>response.raise_for_status()</code> and wrap fetches in <code>try/except</code> — pages return 404s, 429s, timeouts.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Use .get() for attributes</div>
+          <div class="step-desc">Prefer <code>tag.get("href")</code> over <code>tag["href"]</code> to avoid KeyError when an attribute might be absent.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">Check robots.txt</div>
+          <div class="step-desc">Visit <code>/robots.txt</code> on any site before scraping. Respect the <code>Disallow</code> rules and crawl-delay directives.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <div class="step-title">Cache HTML during development</div>
+          <div class="step-desc">Save fetched HTML to disk with <code>open("page.html", "w")</code> and parse the local file while writing your selectors — avoids hammering the server.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn-box">
+      <strong>Dynamic pages:</strong> BeautifulSoup only parses static HTML. If the data you need is loaded by JavaScript, you'll need <strong>Selenium</strong> or <strong>Playwright</strong> to render the page first, then pass <code>driver.page_source</code> to BeautifulSoup.
+    </div>
+  </div>
+
+
+  <!-- 10 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">10</span>
+      <h2>Quick reference</h2>
+    </div>
+
+    <div class="cheatsheet">
+      <div class="cs-card">
+        <div class="cs-label">Create soup</div>
+        <div class="cs-code">BeautifulSoup(html, "lxml")</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">Find first tag</div>
+        <div class="cs-code">soup.find("h1")</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">Find all tags</div>
+        <div class="cs-code">soup.find_all("a")</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">CSS selector</div>
+        <div class="cs-code">soup.select(".cls > p")</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">Get text</div>
+        <div class="cs-code">tag.get_text(strip=True)</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">Get attribute</div>
+        <div class="cs-code">tag.get("href")</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">All attributes</div>
+        <div class="cs-code">tag.attrs</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">Parent tag</div>
+        <div class="cs-code">tag.parent</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">Next sibling</div>
+        <div class="cs-code">tag.find_next_sibling()</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">Remove tag</div>
+        <div class="cs-code">tag.decompose()</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">Pretty print</div>
+        <div class="cs-code">soup.prettify()</div>
+      </div>
+      <div class="cs-card">
+        <div class="cs-label">New tag</div>
+        <div class="cs-code">soup.new_tag("a", href="…")</div>
+      </div>
+    </div>
+  </div>
+
+</div>

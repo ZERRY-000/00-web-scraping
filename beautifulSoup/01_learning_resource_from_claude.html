@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BeautifulSoup Scraping Playground</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0e14;
+      --surface: #13141c;
+      --border: #1e2030;
+      --accent: #00ffc2;
+      --accent2: #ff6b6b;
+      --accent3: #ffd166;
+      --text: #e0e4f0;
+      --muted: #5a607a;
+      --mono: 'Space Mono', monospace;
+      --sans: 'Syne', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    /* ── HEADER ── */
+    header {
+      max-width: 900px;
+      margin: 0 auto 3rem;
+      border-left: 4px solid var(--accent);
+      padding-left: 1.5rem;
+    }
+    header .tag {
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--accent);
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      margin-bottom: .4rem;
+    }
+    header h1 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    header p {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: .85rem;
+      margin-top: .6rem;
+    }
+
+    /* ── LAYOUT ── */
+    .container { max-width: 900px; margin: 0 auto; }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    section::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      margin-bottom: 1.5rem;
+    }
+    h2 .num {
+      font-family: var(--mono);
+      font-size: .75rem;
+      background: var(--accent);
+      color: var(--bg);
+      padding: .15rem .45rem;
+      border-radius: 4px;
+    }
+
+    h3 { font-size: 1rem; margin: 1.2rem 0 .4rem; color: var(--accent3); }
+    p  { font-size: .9rem; color: var(--text); margin-bottom: .5rem; }
+
+    /* ── TABLES ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .85rem;
+      margin: 1rem 0;
+    }
+    th {
+      background: #1a1c2a;
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: .72rem;
+      letter-spacing: .08em;
+      text-align: left;
+      padding: .6rem .8rem;
+      border-bottom: 2px solid var(--accent);
+    }
+    td {
+      padding: .55rem .8rem;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(0,255,194,.04); }
+
+    /* ── LISTS ── */
+    ul, ol { padding-left: 1.4rem; }
+    li { font-size: .9rem; margin-bottom: .3rem; }
+
+    /* ── LINKS ── */
+    a { color: var(--accent); text-decoration: underline dotted; }
+    a:hover { color: var(--accent3); }
+
+    /* ── TAGS / BADGES ── */
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: .7rem;
+      padding: .1rem .45rem;
+      border-radius: 999px;
+      margin: .15rem .15rem .15rem 0;
+    }
+    .badge-green  { background: rgba(0,255,194,.12); color: var(--accent); border: 1px solid var(--accent); }
+    .badge-red    { background: rgba(255,107,107,.12); color: var(--accent2); border: 1px solid var(--accent2); }
+    .badge-yellow { background: rgba(255,209,102,.12); color: var(--accent3); border: 1px solid var(--accent3); }
+
+    /* ── CARDS GRID ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+    .card {
+      background: #1a1c2a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    .card .price { font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+    .card .title { font-size: .85rem; margin-top: .3rem; }
+    .card .rating { color: var(--accent3); font-size: .8rem; margin-top: .4rem; }
+    .card .category { margin-top: .5rem; }
+
+    /* ── ARTICLE / BLOG ── */
+    .post {
+      border-left: 2px solid var(--border);
+      padding-left: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .post .meta {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+      margin-bottom: .3rem;
+    }
+    .post h4 { font-size: 1rem; color: var(--text); }
+    .post p  { font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+
+    /* ── FORMS (for exercise 9) ── */
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: .3rem; font-family: var(--mono); }
+    input, select, textarea {
+      background: #1a1c2a;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: .5rem .8rem;
+      font-family: var(--mono);
+      font-size: .85rem;
+      width: 100%;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 900px;
+      margin: 3rem auto 0;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 1.5rem;
+    }
+
+    /* ── SCROLL INDICATOR ── */
+    .toc {
+      max-width: 900px;
+      margin: 0 auto 2.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+    .toc a {
+      font-family: var(--mono);
+      font-size: .72rem;
+      padding: .3rem .7rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--muted);
+      transition: all .2s;
+    }
+    .toc a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* nested list for exercise 6 */
+    ul.nested > li > ul { margin-top: .3rem; }
+
+    /* hidden data-* attr targets */
+    [data-product-id] { cursor: default; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════ -->
+<header>
+  <div class="tag">// scraping_playground.html</div>
+  <h1>BeautifulSoup<br>Scraping Playground</h1>
+  <p>A self-contained HTML file with 10 structured exercises · save &amp; scrape locally</p>
+</header>
+
+<!-- quick TOC -->
+<nav class="toc" aria-label="Exercises">
+  <a href="#ex1">1 · Title</a>
+  <a href="#ex2">2 · Links</a>
+  <a href="#ex3">3 · Table</a>
+  <a href="#ex4">4 · Class/ID</a>
+  <a href="#ex5">5 · Attributes</a>
+  <a href="#ex6">6 · Nested</a>
+  <a href="#ex7">7 · Cards</a>
+  <a href="#ex8">8 · Blog</a>
+  <a href="#ex9">9 · Form</a>
+  <a href="#ex10">10 · Data-*</a>
+</nav>
+
+<div class="container">
+
+  <!-- ══ EXERCISE 1 ══ -->
+  <section id="ex1">
+    <h2><span class="num">01</span> Page Title &amp; Meta</h2>
+    <p>
+      <strong>Goal:</strong> Extract the <code>&lt;title&gt;</code> tag and the
+      <code>&lt;meta name="description"&gt;</code> content attribute.
+    </p>
+    <meta name="description" content="A BeautifulSoup practice page with 10 web-scraping exercises.">
+    <meta name="keywords" content="beautifulsoup, python, scraping, html, exercises">
+    <meta name="author" content="Scraping Workshop">
+
+    <h3>Starter Code</h3>
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code>from bs4 import BeautifulSoup
+
+with open("scraping_playground.html", "r") as f:
+    soup = BeautifulSoup(f, "html.parser")
+
+# 1a. Get page title
+title = soup.title.string
+print("Title:", title)
+
+# 1b. Get meta description
+desc = soup.find("meta", attrs={"name": "description"})
+print("Description:", desc["content"])
+
+# 1c. Get ALL meta tags as a dict
+meta = {tag.get("name"): tag.get("content")
+        for tag in soup.find_all("meta") if tag.get("name")}
+print(meta)</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 2 ══ -->
+  <section id="ex2">
+    <h2><span class="num">02</span> Extracting Links</h2>
+    <p><strong>Goal:</strong> Collect all <code>&lt;a&gt;</code> tags — their text and <code>href</code> values.</p>
+
+    <ul style="margin:1rem 0">
+      <li><a href="https://www.python.org" target="_blank" rel="noopener">Python Official Site</a></li>
+      <li><a href="https://www.crummy.com/software/BeautifulSoup/" target="_blank" rel="noopener">BeautifulSoup Docs</a></li>
+      <li><a href="https://requests.readthedocs.io/" target="_blank" rel="noopener">Requests Library</a></li>
+      <li><a href="https://realpython.com/beautiful-soup-web-scraper-python/" target="_blank" rel="noopener">Real Python Tutorial</a></li>
+      <li><a href="/relative/page" class="internal">Internal Relative Link</a></li>
+      <li><a href="#ex1" class="internal anchor">Anchor to Ex 1</a></li>
+    </ul>
+
+    <h3>Challenge</h3>
+    <p>Filter only <em>external</em> links (those starting with <code>http</code>). Print text + URL pairs.</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code># Get all links
+links = soup.find_all("a")
+for link in links:
+    print(link.get_text(strip=True), "→", link.get("href"))
+
+# Only external links
+external = [a for a in links if (a.get("href") or "").startswith("http")]</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 3 ══ -->
+  <section id="ex3">
+    <h2><span class="num">03</span> Parsing a Table</h2>
+    <p><strong>Goal:</strong> Scrape the table below into a list of dicts (one per row).</p>
+
+    <table id="languages-table">
+      <thead>
+        <tr>
+          <th>Language</th>
+          <th>Creator</th>
+          <th>Year</th>
+          <th>Paradigm</th>
+          <th>Popular Use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Python</td><td>Guido van Rossum</td><td>1991</td><td>Multi-paradigm</td><td>Data Science, Web</td></tr>
+        <tr><td>JavaScript</td><td>Brendan Eich</td><td>1995</td><td>Multi-paradigm</td><td>Web Frontend</td></tr>
+        <tr><td>Go</td><td>Google</td><td>2009</td><td>Concurrent</td><td>Cloud, DevOps</td></tr>
+        <tr><td>Rust</td><td>Mozilla</td><td>2010</td><td>Systems</td><td>Systems, WebAssembly</td></tr>
+        <tr><td>TypeScript</td><td>Microsoft</td><td>2012</td><td>Multi-paradigm</td><td>Large-scale JS</td></tr>
+        <tr><td>Kotlin</td><td>JetBrains</td><td>2011</td><td>OOP + Functional</td><td>Android</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Challenge</h3>
+    <p>Convert the table to a CSV string. Filter languages created after 2010.</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code>table = soup.find("table", id="languages-table")
+headers = [th.get_text(strip=True) for th in table.find_all("th")]
+rows = []
+for tr in table.tbody.find_all("tr"):
+    cells = [td.get_text(strip=True) for td in tr.find_all("td")]
+    rows.append(dict(zip(headers, cells)))
+print(rows)</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 4 ══ -->
+  <section id="ex4">
+    <h2><span class="num">04</span> CSS Classes &amp; IDs</h2>
+    <p><strong>Goal:</strong> Select elements by class name and ID. Use <code>find()</code>, <code>find_all()</code>, and CSS selectors via <code>select()</code>.</p>
+
+    <div id="skills-section">
+      <h3>Tech Skills</h3>
+      <span class="badge badge-green">Python</span>
+      <span class="badge badge-green">BeautifulSoup</span>
+      <span class="badge badge-red">Selenium</span>
+      <span class="badge badge-yellow">Scrapy</span>
+      <span class="badge badge-red">Playwright</span>
+      <span class="badge badge-green">Requests</span>
+      <span class="badge badge-yellow">Pandas</span>
+    </div>
+
+    <h3>Challenge</h3>
+    <p>Separately collect all green badges, red badges, and yellow badges into three lists.</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code># By ID
+section = soup.find(id="skills-section")
+
+# By class (CSS selector)
+green  = [el.text for el in soup.select(".badge-green")]
+red    = [el.text for el in soup.select(".badge-red")]
+yellow = [el.text for el in soup.select(".badge-yellow")]
+print(green, red, yellow)
+
+# All badges regardless of colour
+all_badges = soup.find_all(class_="badge")</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 5 ══ -->
+  <section id="ex5">
+    <h2><span class="num">05</span> Tag Attributes</h2>
+    <p><strong>Goal:</strong> Extract <code>src</code>, <code>alt</code>, <code>href</code>, and custom attributes from tags.</p>
+
+    <!-- Fake image tags (no real URLs needed for scraping practice) -->
+    <img src="/images/python-logo.png" alt="Python Logo" width="120" height="120" class="logo" loading="lazy">
+    <img src="/images/bs4-logo.png" alt="BeautifulSoup Logo" width="80" height="80" class="logo" loading="lazy">
+    <img src="/images/requests-logo.png" alt="Requests Logo" width="100" height="100" class="logo">
+
+    <p style="margin-top:1rem">
+      Download link:
+      <a href="/downloads/cheatsheet.pdf" download="bs4-cheatsheet" type="application/pdf">
+        BeautifulSoup Cheatsheet PDF
+      </a>
+    </p>
+
+    <h3>Challenge</h3>
+    <p>Build a list of all images with their <code>src</code> and <code>alt</code>. Find the download link and get its <code>href</code>.</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code>imgs = [{"src": img["src"], "alt": img.get("alt", "")}
+        for img in soup.find_all("img")]
+print(imgs)
+
+dl = soup.find("a", download=True)
+print(dl["href"], dl["download"])</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 6 ══ -->
+  <section id="ex6">
+    <h2><span class="num">06</span> Nested &amp; Hierarchical Structures</h2>
+    <p><strong>Goal:</strong> Navigate parent / sibling / child relationships in the DOM tree.</p>
+
+    <ul class="nested" id="tech-tree">
+      <li>Backend
+        <ul>
+          <li>Python
+            <ul>
+              <li>Flask</li>
+              <li>Django</li>
+              <li>FastAPI</li>
+            </ul>
+          </li>
+          <li>Node.js
+            <ul>
+              <li>Express</li>
+              <li>NestJS</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+      <li>Frontend
+        <ul>
+          <li>React</li>
+          <li>Vue</li>
+          <li>Svelte</li>
+        </ul>
+      </li>
+      <li>Databases
+        <ul>
+          <li>PostgreSQL</li>
+          <li>MongoDB</li>
+          <li>Redis</li>
+        </ul>
+      </li>
+    </ul>
+
+    <h3>Challenge</h3>
+    <p>Recursively extract all leaf-node items (deepest <code>&lt;li&gt;</code> elements with no children <code>&lt;ul&gt;</code>).</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code>tree = soup.find("ul", id="tech-tree")
+
+def get_leaves(ul_tag):
+    leaves = []
+    for li in ul_tag.find_all("li", recursive=False):
+        if li.find("ul"):
+            leaves.extend(get_leaves(li.find("ul")))
+        else:
+            leaves.append(li.get_text(strip=True))
+    return leaves
+
+print(get_leaves(tree))</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 7 ══ -->
+  <section id="ex7">
+    <h2><span class="num">07</span> Product Cards</h2>
+    <p><strong>Goal:</strong> Scrape repeated card components — a common real-world pattern.</p>
+
+    <div class="card-grid" id="product-grid">
+      <div class="card" data-product-id="p001">
+        <div class="price">$29.99</div>
+        <div class="title">Python Crash Course</div>
+        <div class="rating">★★★★★ (4.9)</div>
+        <div class="category"><span class="badge badge-green">Book</span></div>
+      </div>
+      <div class="card" data-product-id="p002">
+        <div class="price">$49.00</div>
+        <div class="title">Web Scraping with Python</div>
+        <div class="rating">★★★★☆ (4.5)</div>
+        <div class="category"><span class="badge badge-green">Book</span></div>
+      </div>
+      <div class="card" data-product-id="p003">
+        <div class="price">$19.99</div>
+        <div class="title">BeautifulSoup Masterclass</div>
+        <div class="rating">★★★★★ (4.8)</div>
+        <div class="category"><span class="badge badge-yellow">Course</span></div>
+      </div>
+      <div class="card" data-product-id="p004">
+        <div class="price">$0.00</div>
+        <div class="title">Scrapy Open Source Docs</div>
+        <div class="rating">★★★★☆ (4.3)</div>
+        <div class="category"><span class="badge badge-red">Free</span></div>
+      </div>
+      <div class="card" data-product-id="p005">
+        <div class="price">$99.00</div>
+        <div class="title">Data Engineering Bootcamp</div>
+        <div class="rating">★★★☆☆ (3.8)</div>
+        <div class="category"><span class="badge badge-yellow">Course</span></div>
+      </div>
+    </div>
+
+    <h3>Challenge</h3>
+    <p>Extract all products as dicts. Sort them by price. Find all products under $30.</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code>products = []
+for card in soup.select("#product-grid .card"):
+    products.append({
+        "id":     card["data-product-id"],
+        "title":  card.select_one(".title").text,
+        "price":  float(card.select_one(".price").text.replace("$","")),
+        "rating": card.select_one(".rating").text,
+    })
+
+products.sort(key=lambda x: x["price"])
+cheap = [p for p in products if p["price"] < 30]
+print(cheap)</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 8 ══ -->
+  <section id="ex8">
+    <h2><span class="num">08</span> Blog / Article Posts</h2>
+    <p><strong>Goal:</strong> Parse structured article previews — dates, authors, headlines, summaries.</p>
+
+    <div id="blog-feed">
+      <article class="post" data-category="tutorial">
+        <div class="meta"><time datetime="2024-11-01">Nov 1, 2024</time> · <span class="author">Alice Chen</span></div>
+        <h4 class="post-title">Getting Started with BeautifulSoup 4</h4>
+        <p class="post-summary">A beginner's walkthrough covering installation, parsing modes, and your first scraper.</p>
+        <a href="/blog/bs4-intro" class="read-more">Read more →</a>
+      </article>
+
+      <article class="post" data-category="advanced">
+        <div class="meta"><time datetime="2024-11-15">Nov 15, 2024</time> · <span class="author">Bob Trần</span></div>
+        <h4 class="post-title">Handling JavaScript-Rendered Pages</h4>
+        <p class="post-summary">When BeautifulSoup isn't enough — combining Playwright and BS4 for dynamic content.</p>
+        <a href="/blog/js-pages" class="read-more">Read more →</a>
+      </article>
+
+      <article class="post" data-category="tutorial">
+        <div class="meta"><time datetime="2024-12-03">Dec 3, 2024</time> · <span class="author">Priya Sharma</span></div>
+        <h4 class="post-title">Scraping Pagination Like a Pro</h4>
+        <p class="post-summary">Strategies for crawling multi-page results: next-button detection, URL patterns, and rate-limiting.</p>
+        <a href="/blog/pagination" class="read-more">Read more →</a>
+      </article>
+
+      <article class="post" data-category="advanced">
+        <div class="meta"><time datetime="2024-12-20">Dec 20, 2024</time> · <span class="author">Alice Chen</span></div>
+        <h4 class="post-title">Storing Scraped Data with Pandas &amp; SQLite</h4>
+        <p class="post-summary">End-to-end pipeline: scrape, clean, and persist data for analysis.</p>
+        <a href="/blog/storage" class="read-more">Read more →</a>
+      </article>
+    </div>
+
+    <h3>Challenge</h3>
+    <p>Extract all posts. Group them by <code>data-category</code>. Find all posts by Alice Chen.</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code>posts = []
+for article in soup.select("#blog-feed article.post"):
+    posts.append({
+        "category": article["data-category"],
+        "date":     article.find("time")["datetime"],
+        "author":   article.select_one(".author").text,
+        "title":    article.select_one(".post-title").text,
+        "summary":  article.select_one(".post-summary").text,
+        "url":      article.select_one(".read-more")["href"],
+    })
+
+alice = [p for p in posts if p["author"] == "Alice Chen"]
+print(alice)</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 9 ══ -->
+  <section id="ex9">
+    <h2><span class="num">09</span> Form Inputs</h2>
+    <p><strong>Goal:</strong> Read form structure — input names, types, placeholders, and <code>&lt;select&gt;</code> options.</p>
+
+    <div style="max-width:440px">
+      <form id="signup-form" action="/register" method="post">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" placeholder="your_username" required minlength="3" maxlength="20">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label for="skill-level">Skill Level</label>
+          <select id="skill-level" name="skill_level">
+            <option value="">-- choose --</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="interests">Interests</label>
+          <textarea id="interests" name="interests" placeholder="What do you want to scrape?" rows="3"></textarea>
+        </div>
+        <input type="hidden" name="csrf_token" value="abc123xyz">
+      </form>
+    </div>
+
+    <h3>Challenge</h3>
+    <p>List all form fields with their names and types. Extract all <code>&lt;option&gt;</code> values from the select. Find the hidden CSRF token.</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code>form = soup.find("form", id="signup-form")
+
+fields = [{"name": f.get("name"), "type": f.get("type","text")}
+          for f in form.find_all(["input","select","textarea"])]
+print(fields)
+
+options = [o["value"] for o in form.select("option") if o.get("value")]
+csrf = form.find("input", type="hidden")["value"]
+print(options, csrf)</code></pre>
+  </section>
+
+  <!-- ══ EXERCISE 10 ══ -->
+  <section id="ex10">
+    <h2><span class="num">10</span> Custom <code>data-*</code> Attributes</h2>
+    <p><strong>Goal:</strong> Access HTML5 <code>data-*</code> attributes — often used to embed structured metadata in the DOM.</p>
+
+    <div id="event-list">
+      <div class="event"
+           data-event-id="EVT001"
+           data-date="2025-02-14"
+           data-seats="42"
+           data-price="15.00"
+           data-tags="python,beginner,workshop">
+        <strong>Python for Beginners Workshop</strong> — Feb 14, 2025
+      </div>
+      <div class="event"
+           data-event-id="EVT002"
+           data-date="2025-03-05"
+           data-seats="0"
+           data-price="25.00"
+           data-tags="scraping,intermediate,live">
+        <strong>Web Scraping Deep Dive</strong> — Mar 5, 2025
+      </div>
+      <div class="event"
+           data-event-id="EVT003"
+           data-date="2025-03-22"
+           data-seats="15"
+           data-price="0.00"
+           data-tags="data,pandas,free">
+        <strong>Data Cleaning with Pandas</strong> — Mar 22, 2025
+      </div>
+      <div class="event"
+           data-event-id="EVT004"
+           data-date="2025-04-10"
+           data-seats="8"
+           data-price="50.00"
+           data-tags="advanced,ml,tensorflow">
+        <strong>Intro to ML with TensorFlow</strong> — Apr 10, 2025
+      </div>
+    </div>
+
+    <h3>Challenge</h3>
+    <p>Parse all events into dicts. Find sold-out events (<code>seats == 0</code>). Find free events. Filter by tag.</p>
+
+    <pre style="background:#1a1c2a;padding:1rem;border-radius:6px;font-family:var(--mono);font-size:.78rem;overflow-x:auto;color:var(--text);margin-top:.5rem"><code>events = []
+for div in soup.select("#event-list .event"):
+    d = div.attrs          # all attributes as a dict
+    events.append({
+        "id":    d["data-event-id"],
+        "date":  d["data-date"],
+        "seats": int(d["data-seats"]),
+        "price": float(d["data-price"]),
+        "tags":  d["data-tags"].split(","),
+        "title": div.get_text(strip=True),
+    })
+
+sold_out = [e for e in events if e["seats"] == 0]
+free     = [e for e in events if e["price"] == 0.0]
+scraping = [e for e in events if "scraping" in e["tags"]]
+print(sold_out, free, scraping)</code></pre>
+  </section>
+
+</div><!-- /container -->
+
+<footer>
+  <p>scraping_playground.html · 10 exercises · BeautifulSoup 4 · Python 3.x</p>
+  <p style="margin-top:.4rem">save this file locally → <code>pip install beautifulsoup4 requests</code> → start scraping</p>
+</footer>
+
+</body>
+</html>
